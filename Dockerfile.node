@@ -1,0 +1,23 @@
+
+# Start with a general Node.js image
+FROM node:22-bookworm
+
+WORKDIR /app
+
+# Copy dependency manifests
+COPY package.json package-lock.json ./
+
+# Install exact project dependencies
+RUN npm ci
+
+# Install Chromium and its Linux dependencies
+RUN npx playwright install --with-deps chromium
+
+# Copy the existing Playwright framework
+COPY . .
+
+# Use the demo environment
+ENV ENV_FILE=demo
+
+# Run the complete Playwright suite
+CMD ["npx", "playwright", "test"]

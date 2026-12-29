@@ -1,0 +1,21 @@
+
+# Local dependencies and source control
+node_modules
+.git
+
+# Generated Playwright output
+playwright-report
+test-results
+blob-report
+playwright/.cache
+
+# Generated authentication state
+playwright/.auth
+
+# Exclude the unused development environment
+env-files/.env.dev
+
+# Runtime-only secret files
+docker-runtime.env
+.env
+

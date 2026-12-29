@@ -1,0 +1,29 @@
+
+# Node.js dependencies
+node_modules/
+
+# Playwright reports and test artifacts
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+env-files/.env.dev
+env-files/.env.demo
+docker-runtime.env
+
+# Local secrets
+*.pem
+*.key
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Archived tests
+/archive/
