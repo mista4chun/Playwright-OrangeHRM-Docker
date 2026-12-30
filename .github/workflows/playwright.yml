@@ -1,5 +1,5 @@
 
-name: Playwright Tests
+name: Playwright Tests with Docker
 
 on:
   push:
@@ -16,15 +16,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
       - name: Restore demo environment file
         env:
           ENV_DEMO_FILE: ${{ secrets.ENV_DEMO_FILE }}
@@ -32,25 +23,36 @@ jobs:
           mkdir -p env-files
           printf '%s' "$ENV_DEMO_FILE" > env-files/.env.demo
 
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Build Playwright Docker image
+        run: |
+          docker build -t playwright-orangehrm:ci -f Dockerfile .
 
-      - name: Run Playwright tests
-        run: npx playwright test
+      - name: Run Playwright tests inside Docker
         env:
-          ENV_FILE: demo
           SECRET_KEY: ${{ secrets.SECRET_KEY }}
           RB_USERNAME: ${{ secrets.RB_USERNAME }}
           RB_PASSWORD: ${{ secrets.RB_PASSWORD }}
+        run: |
+          mkdir -p playwright-report test-results
+
+          docker run --rm --ipc=host \
+            -e ENV_FILE=demo \
+            -e SECRET_KEY \
+            -e RB_USERNAME \
+            -e RB_PASSWORD \
+            -v "$GITHUB_WORKSPACE/playwright-report:/app/playwright-report" \
+            -v "$GITHUB_WORKSPACE/test-results:/app/test-results" \
+            playwright-orangehrm:ci
 
       - name: Upload Playwright reports and test results
         uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
-          name: playwright-test-results
+          name: playwright-docker-results
           path: |
             playwright-report/
             test-results/
           retention-days: 30
           if-no-files-found: ignore
+
 
