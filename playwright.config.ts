@@ -1,6 +1,3 @@
-if (!process.env.API_AUTHORIZATION) {
-  throw new Error('API_AUTHORIZATION environment variable is missing');
-}
 
 import { defineConfig, devices } from '@playwright/test';
 import dotenv from 'dotenv';
@@ -83,7 +80,6 @@ timeout: 90000,
         extraHTTPHeaders: {
           Accept: 'application/json',
           "Content-Type": 'application/json',
-           Authorization: process.env.API_AUTHORIZATION!,
         },
       },
     }
